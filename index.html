@@ -16,7 +16,9 @@
       --primary: #2563eb;
       --primary-dark: #1d4ed8;
       --success: #16a34a;
+      --success-bg: #dcfce7;
       --danger: #dc2626;
+      --danger-bg: #fee2e2;
       --accent: #f59e0b;
       --border: #e2e8f0;
       --shadow: 0 14px 34px rgba(15, 23, 42, 0.08);
@@ -37,10 +39,7 @@
       font-variant-numeric: tabular-nums;
     }
 
-    .app {
-      max-width: 780px;
-      margin: 0 auto;
-    }
+    .app { max-width: 780px; margin: 0 auto; }
 
     .topbar {
       display: flex;
@@ -59,16 +58,24 @@
       font-size: 1.15rem;
     }
 
-    .btn {
+    .controls-bar {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+
+    .btn, .select-control {
       font-family: inherit;
       border: 1px solid var(--border);
       background: var(--card);
       color: var(--ink);
-      padding: 10px 16px;
+      padding: 9px 14px;
       border-radius: 12px;
       font-weight: 700;
       cursor: pointer;
       transition: 0.18s ease;
+      font-size: 0.9rem;
     }
 
     .btn:hover { transform: translateY(-1px); border-color: #cbd5e1; }
@@ -170,42 +177,57 @@
       margin-bottom: 18px;
     }
     .q-meta {
-      display: flex;
-      justify-content: center;
-      align-items: center;
-      gap: 10px;
       color: var(--muted);
       font-weight: 700;
-      margin-bottom: 10px;
+      margin-bottom: 8px;
     }
     .question-box {
       font-size: clamp(2.4rem, 7vw, 3.8rem);
       font-weight: 900;
-      margin: 6px 0 18px;
+      margin: 6px 0 22px;
       color: var(--ink);
     }
-    .answer-row {
-      display: flex;
-      justify-content: center;
-      gap: 10px;
-      flex-wrap: wrap;
+
+    .options-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 12px;
+      max-width: 480px;
+      margin: 0 auto;
     }
-    .answer-input {
-      width: 170px;
-      text-align: center;
+
+    .opt-btn {
       font-family: inherit;
-      font-size: 1.5rem;
+      font-size: 1.55rem;
       font-weight: 900;
-      padding: 10px 14px;
-      border-radius: 14px;
+      padding: 16px 12px;
+      border-radius: 16px;
       border: 2px solid var(--border);
-      outline: none;
+      background: #ffffff;
+      color: var(--ink);
+      cursor: pointer;
+      transition: 0.16s ease;
     }
-    .answer-input:focus { border-color: var(--primary); }
+    .opt-btn:hover:not(:disabled) {
+      border-color: var(--primary);
+      background: #eff6ff;
+      transform: translateY(-2px);
+    }
+    .opt-btn:disabled { cursor: default; }
+    .opt-btn.correct {
+      background: var(--success-bg);
+      border-color: var(--success);
+      color: #14532d;
+    }
+    .opt-btn.wrong {
+      background: var(--danger-bg);
+      border-color: var(--danger);
+      color: #7f1d1d;
+    }
 
     .feedback {
       min-height: 30px;
-      margin-top: 12px;
+      margin-top: 14px;
       font-weight: 800;
     }
     .ok { color: var(--success); }
@@ -244,10 +266,15 @@
     }
     .tab.active { background: var(--primary); color: #fff; border-color: var(--primary); }
 
+    .table-wrap {
+      max-height: 460px;
+      overflow-y: auto;
+      border: 1px solid var(--border);
+      border-radius: 14px;
+    }
     table {
       width: 100%;
       border-collapse: collapse;
-      margin-top: 8px;
       font-size: 0.95rem;
     }
     th, td {
@@ -255,12 +282,19 @@
       border-bottom: 1px solid var(--border);
       text-align: right;
     }
-    th { color: var(--muted); font-weight: 800; background: #f8fafc; }
+    th {
+      color: var(--muted);
+      font-weight: 800;
+      background: #f8fafc;
+      position: sticky;
+      top: 0;
+    }
 
     .notice {
       font-size: 0.86rem;
       color: var(--muted);
       margin-top: 10px;
+      line-height: 1.6;
     }
     .actions-row {
       display: flex;
@@ -275,9 +309,15 @@
   <div class="app">
     <div class="topbar">
       <div class="brand">✖️ بطاقات تحدي جداول الضرب</div>
-      <div style="display:flex;gap:8px;flex-wrap:wrap;">
-        <button class="btn" id="soundToggleBtn" type="button">🔊 المؤثرات الصوتية: مفعّلة</button>
-        <button class="btn" id="openLbBtn" type="button">🏆 أفضل النتائج</button>
+      <div class="controls-bar">
+        <select class="select-control" id="musicSelect" title="موسيقى الخلفية">
+          <option value="off">🔇 بدون موسيقى خلفية</option>
+          <option value="focus" selected>🎵 موسيقى: إيقاع التركيز</option>
+          <option value="energy">⚡ موسيقى: تحدي حماسي</option>
+          <option value="pulse">🎧 موسيقى: نبض خفيف</option>
+        </select>
+        <button class="btn" id="soundToggleBtn" type="button">🔊 المؤثرات: مفعّلة</button>
+        <button class="btn" id="openLbBtn" type="button">🏆 أفضل ٤٠</button>
       </div>
     </div>
 
@@ -285,7 +325,7 @@
     <section class="screen active" id="homeScreen">
       <h1 class="hero-title">بطاقات تحدي جداول الضرب</h1>
       <p class="hero-sub">
-        تدرّب على جداول الضرب من جدول ٢ إلى جدول ٩ بترتيب عشوائي غير مكرر، وحاول تحقيق أعلى سلسلة إجابات صحيحة متتالية (ستريك)!
+        تدرّب على جداول الضرب من جدول ٢ إلى جدول ٩ بترتيب عشوائي غير مكرر مع ٤ خيارات لكل سؤال، وحاول تحقيق أعلى سلسلة إجابات صحيحة متتالية (ستريك)!
       </p>
 
       <label class="field-label" for="playerNameInput">اسم اللاعب قبل بدء اللعبة</label>
@@ -310,7 +350,7 @@
       <div class="perks">
         <div class="perk">🔥 نقاط الستريك</div>
         <div class="perk">⏱️ مؤقت زمني</div>
-        <div class="perk">🔀 بدون تكرار</div>
+        <div class="perk">🎯 ٤ خيارات عشوائية</div>
       </div>
 
       <div class="feedback" id="homeError"></div>
@@ -328,15 +368,9 @@
       </div>
 
       <div class="card-box">
-        <div class="q-meta">
-          <span id="progressText">السؤال ١ من ٦٤</span>
-          <button class="btn" id="speakBtn" type="button" title="نطق السؤال">🔊</button>
-        </div>
+        <div class="q-meta" id="progressText">السؤال ١ من ٦٤</div>
         <div class="question-box" id="questionText">٧ × ٨ = ؟</div>
-        <div class="answer-row">
-          <input class="answer-input" id="answerInput" type="number" inputmode="numeric" placeholder="؟" />
-          <button class="btn btn-primary" id="submitAnswerBtn" type="button">تحقق</button>
-        </div>
+        <div class="options-grid" id="optionsGrid"></div>
         <div class="feedback" id="feedbackText"></div>
       </div>
 
@@ -361,13 +395,13 @@
       </div>
       <div class="pill" style="display:block;text-align:center;" id="resTime">⏱️ الوقت الإجمالي المستغرق: ٠٠:٠٠</div>
 
-      <h3 style="margin:22px 0 6px;">جدول أفضل النتائج المشترك</h3>
+      <h3 style="margin:22px 0 6px;">جدول أفضل ٤٠ نتيجة مشترك</h3>
       <div class="tabs" id="resultTabs">
         <button class="tab active" data-mode="64" type="button">٦٤ سؤالاً</button>
         <button class="tab" data-mode="40" type="button">٤٠ سؤالاً</button>
         <button class="tab" data-mode="20" type="button">٢٠ سؤالاً</button>
       </div>
-      <div id="leaderboardContainer"></div>
+      <div class="table-wrap" id="leaderboardContainer"></div>
       <div class="notice" id="syncStatus"></div>
 
       <div class="actions-row">
@@ -379,8 +413,8 @@
 
   <script type="module">
     // ---------------------------------------------------------
-    // إعداد Firebase Firestore (اختياري للقائمة المشتركة بين الأجهزة)
-    // استبدل القيم التالية بمفاتيح مشروعك من Firebase Console
+    // إعداد Firebase Firestore لمشاركة القائمة بين جميع الأجهزة
+    // ضعي مفاتيح مشروعك من Firebase Console هنا لتفعيل المزامنة
     // ---------------------------------------------------------
     const FIREBASE_CONFIG = {
       apiKey: "",
@@ -414,63 +448,132 @@
       return `${toAr(m)}:${toAr(s)}`;
     };
 
-    // الأصوات عبر Web Audio API
+    // ---------------------------------------------------------
+    // المؤثرات الصوتية + موسيقى الخلفية عبر Web Audio API
+    // ---------------------------------------------------------
     let soundEnabled = true;
     let audioCtx = null;
-    function playTone(type) {
+    let bgTimer = null;
+    let bgStep = 0;
+
+    function getAudioCtx() {
+      if (!audioCtx) {
+        audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      }
+      if (audioCtx.state === "suspended") {
+        audioCtx.resume().catch(() => {});
+      }
+      return audioCtx;
+    }
+
+    // أصوات الإجابة الصحيحة (تتغير مع زيادة الستريك) والخطأ والنهاية
+    function playTone(type, streak = 1) {
       if (!soundEnabled) return;
       try {
-        audioCtx = audioCtx || new (window.AudioContext || window.webkitAudioContext)();
-        const now = audioCtx.currentTime;
-        const osc = audioCtx.createOscillator();
-        const gain = audioCtx.createGain();
-        osc.connect(gain);
-        gain.connect(audioCtx.destination);
+        const ctx = getAudioCtx();
+        const now = ctx.currentTime;
 
         if (type === "ok") {
+          const boost = Math.min(streak - 1, 10);
+          const baseFreq = 440 * Math.pow(1.06, boost);
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
           osc.type = "triangle";
-          osc.frequency.setValueAtTime(523.25, now);
-          osc.frequency.exponentialRampToValueAtTime(783.99, now + 0.14);
-          gain.gain.setValueAtTime(0.14, now);
-          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.18);
-          osc.start(now); osc.stop(now + 0.19);
-        } else if (type === "streak") {
-          osc.type = "sine";
-          osc.frequency.setValueAtTime(659.25, now);
-          osc.frequency.setValueAtTime(880, now + 0.09);
+          osc.frequency.setValueAtTime(baseFreq, now);
+          osc.frequency.exponentialRampToValueAtTime(baseFreq * 1.25, now + 0.14);
           gain.gain.setValueAtTime(0.16, now);
-          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.25);
-          osc.start(now); osc.stop(now + 0.26);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.22);
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start(now);
+          osc.stop(now + 0.24);
+        } else if (type === "streak") {
+          const boost = Math.min(streak - 1, 12);
+          const f1 = 523.25 * Math.pow(1.05, boost);
+          [f1, f1 * 1.25, f1 * 1.5].forEach((freq, i) => {
+            const osc = ctx.createOscillator();
+            const gain = ctx.createGain();
+            osc.type = "sine";
+            osc.frequency.setValueAtTime(freq, now + i * 0.06);
+            gain.gain.setValueAtTime(0.14, now + i * 0.06);
+            gain.gain.exponentialRampToValueAtTime(0.001, now + i * 0.06 + 0.2);
+            osc.connect(gain);
+            gain.connect(ctx.destination);
+            osc.start(now + i * 0.06);
+            osc.stop(now + i * 0.06 + 0.22);
+          });
         } else if (type === "err") {
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
           osc.type = "sawtooth";
           osc.frequency.setValueAtTime(220, now);
-          osc.frequency.linearRampToValueAtTime(150, now + 0.22);
+          osc.frequency.linearRampToValueAtTime(140, now + 0.24);
           gain.gain.setValueAtTime(0.11, now);
-          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.24);
-          osc.start(now); osc.stop(now + 0.25);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.26);
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start(now);
+          osc.stop(now + 0.28);
         } else if (type === "win") {
           [523.25, 659.25, 783.99, 1046.5].forEach((freq, idx) => {
-            const o = audioCtx.createOscillator();
-            const g = audioCtx.createGain();
-            o.connect(g); g.connect(audioCtx.destination);
+            const o = ctx.createOscillator();
+            const g = ctx.createGain();
             o.type = "triangle";
             o.frequency.setValueAtTime(freq, now + idx * 0.09);
-            g.gain.setValueAtTime(0.13, now + idx * 0.09);
-            g.gain.exponentialRampToValueAtTime(0.001, now + idx * 0.09 + 0.22);
-            o.start(now + idx * 0.09); o.stop(now + idx * 0.09 + 0.23);
+            g.gain.setValueAtTime(0.14, now + idx * 0.09);
+            g.gain.exponentialRampToValueAtTime(0.001, now + idx * 0.09 + 0.26);
+            o.connect(g);
+            g.connect(ctx.destination);
+            o.start(now + idx * 0.09);
+            o.stop(now + idx * 0.09 + 0.28);
           });
         }
       } catch (_) {}
     }
 
-    function speakQuestion(a, b) {
-      if (!soundEnabled || !("speechSynthesis" in window)) return;
-      try {
-        window.speechSynthesis.cancel();
-        const u = new SpeechSynthesisUtterance(`${a} في ${b}`);
-        u.lang = "ar-SA";
-        window.speechSynthesis.speak(u);
-      } catch (_) {}
+    // موسيقى خلفية هادئة وحماسية للتركيز (3 مسارات + إيقاف)
+    const BG_TRACKS = {
+      focus: { bpmMs: 420, notes: [261.63, 329.63, 392.0, 329.63, 293.66, 349.23, 440.0, 349.23], type: "sine", vol: 0.032 },
+      energy: { bpmMs: 280, notes: [220.0, 261.63, 329.63, 392.0, 329.63, 261.63, 293.66, 349.23], type: "triangle", vol: 0.035 },
+      pulse: { bpmMs: 520, notes: [196.0, 246.94, 293.66, 392.0, 220.0, 261.63, 329.63, 261.63], type: "sine", vol: 0.028 }
+    };
+
+    function stopBgMusic() {
+      if (bgTimer) {
+        clearInterval(bgTimer);
+        bgTimer = null;
+      }
+    }
+
+    function startBgMusic() {
+      stopBgMusic();
+      const trackName = document.getElementById("musicSelect").value;
+      if (trackName === "off" || !BG_TRACKS[trackName]) return;
+      const track = BG_TRACKS[trackName];
+      bgStep = 0;
+
+      const playStep = () => {
+        try {
+          const ctx = getAudioCtx();
+          const now = ctx.currentTime;
+          const freq = track.notes[bgStep % track.notes.length];
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = track.type;
+          osc.frequency.setValueAtTime(freq, now);
+          gain.gain.setValueAtTime(0.001, now);
+          gain.gain.linearRampToValueAtTime(track.vol, now + 0.04);
+          gain.gain.exponentialRampToValueAtTime(0.0008, now + track.bpmMs / 1000 - 0.02);
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start(now);
+          osc.stop(now + track.bpmMs / 1000);
+          bgStep += 1;
+        } catch (_) {}
+      };
+
+      playStep();
+      bgTimer = setInterval(playStep, track.bpmMs);
     }
 
     // حالة اللعبة
@@ -517,6 +620,32 @@
       return pairs.slice(0, count);
     }
 
+    function buildOptions(a, b, ans) {
+      const set = new Set([ans]);
+      const candidates = [
+        ans + a, ans - a, ans + b, ans - b,
+        ans + 1, ans - 1, ans + 2, ans - 2,
+        ans + 10, ans - 10, (a + 1) * b, a * (b + 1),
+        (a - 1) * b, a * (b - 1)
+      ].filter((n) => n >= 4 && n <= 90 && n !== ans);
+
+      while (set.size < 4) {
+        if (candidates.length) {
+          const idx = Math.floor(Math.random() * candidates.length);
+          set.add(candidates.splice(idx, 1)[0]);
+        } else {
+          const rand = 4 + Math.floor(Math.random() * 78);
+          set.add(rand);
+        }
+      }
+      const arr = Array.from(set);
+      for (let i = arr.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [arr[i], arr[j]] = [arr[j], arr[i]];
+      }
+      return arr;
+    }
+
     function updateHud() {
       document.getElementById("timerPill").textContent = `⏱️ ${formatTime(state.elapsed)}`;
       document.getElementById("streakPill").textContent = `🔥 ستريك: ${toAr(state.streak)}`;
@@ -528,12 +657,60 @@
       document.getElementById("progressText").textContent =
         `السؤال ${toAr(state.index + 1)} من ${toAr(state.questions.length)}`;
       document.getElementById("questionText").textContent = `${toAr(q.a)} × ${toAr(q.b)} = ؟`;
-      const inp = document.getElementById("answerInput");
-      inp.value = "";
-      inp.focus();
       document.getElementById("feedbackText").textContent = "";
+
+      const grid = document.getElementById("optionsGrid");
+      const options = buildOptions(q.a, q.b, q.ans);
+      grid.innerHTML = "";
+      options.forEach((opt) => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "opt-btn num";
+        btn.textContent = toAr(opt);
+        btn.addEventListener("click", () => handleChoice(opt, btn));
+        grid.appendChild(btn);
+      });
+
       state.locked = false;
-      speakQuestion(q.a, q.b);
+    }
+
+    function handleChoice(chosen, clickedBtn) {
+      if (state.locked) return;
+      state.locked = true;
+      const q = state.questions[state.index];
+      const fb = document.getElementById("feedbackText");
+      const allBtns = Array.from(document.querySelectorAll(".opt-btn"));
+      allBtns.forEach((b) => (b.disabled = true));
+
+      if (chosen === q.ans) {
+        clickedBtn.classList.add("correct");
+        state.correct += 1;
+        state.streak += 1;
+        state.maxStreak = Math.max(state.maxStreak, state.streak);
+        const gained = 10 + Math.min(state.streak - 1, 5) * 2;
+        state.score += gained;
+        fb.innerHTML = `<span class="ok">أحسنت! +${toAr(gained)} نقطة</span>`;
+        playTone(state.streak % 5 === 0 ? "streak" : "ok", state.streak);
+      } else {
+        clickedBtn.classList.add("wrong");
+        allBtns.forEach((b) => {
+          if (b.textContent === toAr(q.ans)) b.classList.add("correct");
+        });
+        state.wrong += 1;
+        state.streak = 0;
+        fb.innerHTML = `<span class="err">إجابة غير صحيحة — الناتج الصحيح هو ${toAr(q.ans)}</span>`;
+        playTone("err");
+      }
+      updateHud();
+
+      setTimeout(() => {
+        state.index += 1;
+        if (state.index < state.questions.length) {
+          renderQuestion();
+        } else {
+          finishRound();
+        }
+      }, 650);
     }
 
     function startGame(count = state.modeCount) {
@@ -559,6 +736,7 @@
       updateHud();
       showScreen("game");
       renderQuestion();
+      startBgMusic();
 
       clearInterval(state.timerId);
       state.timerId = setInterval(() => {
@@ -567,44 +745,9 @@
       }, 1000);
     }
 
-    function checkAnswer() {
-      if (state.locked) return;
-      const inp = document.getElementById("answerInput");
-      const val = Number(inp.value);
-      if (inp.value.trim() === "" || Number.isNaN(val)) return;
-
-      state.locked = true;
-      const q = state.questions[state.index];
-      const fb = document.getElementById("feedbackText");
-
-      if (val === q.ans) {
-        state.correct += 1;
-        state.streak += 1;
-        state.maxStreak = Math.max(state.maxStreak, state.streak);
-        const gained = 10 + Math.min(state.streak - 1, 5) * 2;
-        state.score += gained;
-        fb.innerHTML = `<span class="ok">أحسنت! +${toAr(gained)} نقطة</span>`;
-        playTone(state.streak % 5 === 0 ? "streak" : "ok");
-      } else {
-        state.wrong += 1;
-        state.streak = 0;
-        fb.innerHTML = `<span class="err">إجابة غير صحيحة — الناتج الصحيح هو ${toAr(q.ans)}</span>`;
-        playTone("err");
-      }
-      updateHud();
-
-      setTimeout(() => {
-        state.index += 1;
-        if (state.index < state.questions.length) {
-          renderQuestion();
-        } else {
-          finishRound();
-        }
-      }, 650);
-    }
-
-    // حفظ وعرض النتائج
-    const LOCAL_KEY = "mult_shared_leaderboard_v1";
+    // حفظ وعرض النتائج (حتى ٤٠ شخصاً)
+    const LOCAL_KEY = "mult_shared_leaderboard_v2";
+    const LB_LIMIT = 40;
 
     function readLocalLb() {
       try { return JSON.parse(localStorage.getItem(LOCAL_KEY) || "[]"); }
@@ -612,7 +755,7 @@
     }
 
     function writeLocalLb(rows) {
-      localStorage.setItem(LOCAL_KEY, JSON.stringify(rows.slice(0, 100)));
+      localStorage.setItem(LOCAL_KEY, JSON.stringify(rows.slice(0, 200)));
     }
 
     async function saveScore(entry) {
@@ -642,7 +785,7 @@
             fsMod.where("mode", "==", Number(mode)),
             fsMod.orderBy("score", "desc"),
             fsMod.orderBy("elapsed", "asc"),
-            fsMod.limit(10)
+            fsMod.limit(LB_LIMIT)
           );
           const snap = await fsMod.getDocs(q);
           rows = snap.docs.map((d) => d.data());
@@ -656,12 +799,12 @@
         rows = readLocalLb()
           .filter((r) => Number(r.mode) === Number(mode))
           .sort((a, b) => (b.score - a.score) || (a.elapsed - b.elapsed))
-          .slice(0, 10);
+          .slice(0, LB_LIMIT);
       }
 
       const container = document.getElementById("leaderboardContainer");
       if (!rows.length) {
-        container.innerHTML = '<p class="notice">لا توجد نتائج مسجلة لهذا التحدي بعد.</p>';
+        container.innerHTML = '<p class="notice" style="padding:12px;">لا توجد نتائج مسجلة لهذا التحدي بعد.</p>';
       } else {
         container.innerHTML = `
           <table>
@@ -684,8 +827,8 @@
       }
 
       document.getElementById("syncStatus").textContent = source === "cloud"
-        ? "متصل بقاعدة البيانات السحابية (النتائج مشتركة بين جميع الأجهزة)."
-        : "وضع الحفظ المحلي مفعّل حالياً (للمشاركة بين الأجهزة أضف مفاتيح Firebase داخل الكود).";
+        ? "متصل بقاعدة البيانات السحابية — القائمة مشتركة بين جميع الأجهزة (أفضل ٤٠ لاعب)."
+        : "ملاحظة: القائمة محفوظة حالياً على هذا الجهاز فقط. لتفعيل المشاركة بين جميع الأجهزة أضف مفاتيح Firebase في أعلى الكود.";
     }
 
     function escapeHtml(str) {
@@ -696,6 +839,7 @@
 
     async function finishRound() {
       clearInterval(state.timerId);
+      stopBgMusic();
       playTone("win");
 
       document.getElementById("resScore").textContent = toAr(state.score);
@@ -738,27 +882,30 @@
     });
 
     document.getElementById("startBtn").addEventListener("click", () => startGame(state.modeCount));
-    document.getElementById("submitAnswerBtn").addEventListener("click", checkAnswer);
-    document.getElementById("answerInput").addEventListener("keydown", (e) => {
-      if (e.key === "Enter") checkAnswer();
-    });
-    document.getElementById("speakBtn").addEventListener("click", () => {
-      const q = state.questions[state.index];
-      if (q) speakQuestion(q.a, q.b);
-    });
     document.getElementById("endRoundBtn").addEventListener("click", () => {
       clearInterval(state.timerId);
+      stopBgMusic();
       showScreen("home");
     });
     document.getElementById("replayBtn").addEventListener("click", () => startGame(state.modeCount));
-    document.getElementById("homeBtn").addEventListener("click", () => showScreen("home"));
+    document.getElementById("homeBtn").addEventListener("click", () => {
+      stopBgMusic();
+      showScreen("home");
+    });
 
     document.getElementById("soundToggleBtn").addEventListener("click", (e) => {
       soundEnabled = !soundEnabled;
-      e.target.textContent = soundEnabled ? "🔊 المؤثرات الصوتية: مفعّلة" : "🔇 المؤثرات الصوتية: متوقفة";
+      e.target.textContent = soundEnabled ? "🔊 المؤثرات: مفعّلة" : "🔇 المؤثرات: متوقفة";
+    });
+
+    document.getElementById("musicSelect").addEventListener("change", () => {
+      if (screens.game.classList.contains("active")) {
+        startBgMusic();
+      }
     });
 
     document.getElementById("openLbBtn").addEventListener("click", async () => {
+      stopBgMusic();
       setActiveTab(state.activeLbMode);
       showScreen("result");
       await loadLeaderboard(state.activeLbMode);

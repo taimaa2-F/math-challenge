@@ -31,8 +31,12 @@
       font-family: 'Cairo', system-ui, sans-serif;
       background: radial-gradient(circle at top, #eef4ff 0%, var(--bg) 55%);
       color: var(--ink);
-      min-height: 100vh;
-      padding: 20px;
+      min-height: 100dvh;
+      padding: 16px;
+    }
+
+    body.in-game {
+      padding: 10px 12px;
     }
 
     .num, .question-box, .stat-val, .lb-score, .lb-time, .timer-pill {
@@ -45,22 +49,32 @@
       display: flex;
       justify-content: space-between;
       align-items: center;
-      gap: 10px;
+      gap: 8px;
       flex-wrap: wrap;
-      margin-bottom: 16px;
+      margin-bottom: 12px;
+    }
+
+    body.in-game .topbar {
+      gap: 6px;
+      margin-bottom: 8px;
     }
 
     .brand {
       display: flex;
       align-items: center;
-      gap: 10px;
+      gap: 8px;
       font-weight: 900;
-      font-size: 1.15rem;
+      font-size: 1.05rem;
+      white-space: nowrap;
+    }
+
+    body.in-game .brand {
+      font-size: 0.92rem;
     }
 
     .controls-bar {
       display: flex;
-      gap: 8px;
+      gap: 6px;
       flex-wrap: wrap;
       align-items: center;
     }
@@ -70,12 +84,20 @@
       border: 1px solid var(--border);
       background: var(--card);
       color: var(--ink);
-      padding: 9px 14px;
+      padding: 8px 12px;
       border-radius: 12px;
       font-weight: 700;
       cursor: pointer;
       transition: 0.18s ease;
-      font-size: 0.9rem;
+      font-size: 0.86rem;
+      white-space: nowrap;
+    }
+
+    body.in-game .btn,
+    body.in-game .select-control {
+      padding: 5px 9px;
+      border-radius: 10px;
+      font-size: 0.76rem;
     }
 
     .btn:hover { transform: translateY(-1px); border-color: #cbd5e1; }
@@ -91,10 +113,15 @@
       background: var(--card);
       border: 1px solid var(--border);
       border-radius: 24px;
-      padding: 28px;
+      padding: 26px;
       box-shadow: var(--shadow);
     }
     .screen.active { display: block; }
+
+    #gameScreen.active {
+      padding: 14px 14px 12px;
+      border-radius: 20px;
+    }
 
     .hero-title { margin: 0 0 8px; font-size: 1.8rem; font-weight: 900; }
     .hero-sub { margin: 0 0 22px; color: var(--muted); line-height: 1.7; }
@@ -152,56 +179,63 @@
       font-size: 0.92rem;
     }
 
+    /* صف ثابت تماماً لا ينكسر ولا يتغير مكانه */
     .hud {
-      display: flex;
-      justify-content: space-between;
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 8px;
+      margin-bottom: 10px;
       align-items: center;
-      flex-wrap: wrap;
-      gap: 10px;
-      margin-bottom: 16px;
     }
+
     .pill {
       background: #f1f5f9;
-      padding: 8px 14px;
+      padding: 7px 8px;
       border-radius: 999px;
       font-weight: 800;
-      font-size: 0.95rem;
+      font-size: 0.84rem;
+      text-align: center;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
     }
 
     .card-box {
       text-align: center;
       background: #f8fafc;
       border: 1px solid var(--border);
-      border-radius: 22px;
-      padding: 28px 18px;
-      margin-bottom: 18px;
+      border-radius: 18px;
+      padding: 16px 12px 14px;
+      margin-bottom: 10px;
     }
     .q-meta {
       color: var(--muted);
       font-weight: 700;
-      margin-bottom: 8px;
+      font-size: 0.88rem;
+      margin-bottom: 4px;
     }
     .question-box {
-      font-size: clamp(2.4rem, 7vw, 3.8rem);
+      font-size: clamp(2rem, 6.5vw, 3.1rem);
       font-weight: 900;
-      margin: 6px 0 22px;
+      line-height: 1.25;
+      margin: 4px 0 14px;
       color: var(--ink);
     }
 
     .options-grid {
       display: grid;
-      grid-template-columns: repeat(2, 1fr);
-      gap: 12px;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
       max-width: 480px;
       margin: 0 auto;
     }
 
     .opt-btn {
       font-family: inherit;
-      font-size: 1.55rem;
+      font-size: clamp(1.25rem, 4.5vw, 1.55rem);
       font-weight: 900;
-      padding: 16px 12px;
-      border-radius: 16px;
+      padding: 12px 10px;
+      border-radius: 14px;
       border: 2px solid var(--border);
       background: #ffffff;
       color: var(--ink);
@@ -211,7 +245,7 @@
     .opt-btn:hover:not(:disabled) {
       border-color: var(--primary);
       background: #eff6ff;
-      transform: translateY(-2px);
+      transform: translateY(-1px);
     }
     .opt-btn:disabled { cursor: default; }
     .opt-btn.correct {
@@ -226,9 +260,10 @@
     }
 
     .feedback {
-      min-height: 30px;
-      margin-top: 14px;
+      min-height: 24px;
+      margin-top: 10px;
       font-weight: 800;
+      font-size: 0.9rem;
     }
     .ok { color: var(--success); }
     .err { color: var(--danger); }
@@ -301,7 +336,16 @@
       gap: 10px;
       flex-wrap: wrap;
       justify-content: center;
-      margin-top: 16px;
+      margin-top: 10px;
+    }
+
+    #gameScreen .actions-row {
+      margin-top: 6px;
+    }
+
+    #gameScreen #endRoundBtn {
+      padding: 7px 14px;
+      font-size: 0.82rem;
     }
   </style>
 </head>
@@ -412,10 +456,6 @@
   </div>
 
   <script type="module">
-    // ---------------------------------------------------------
-    // إعداد Firebase Firestore لمشاركة القائمة بين جميع الأجهزة
-    // ضعي مفاتيح مشروعك من Firebase Console هنا لتفعيل المزامنة
-    // ---------------------------------------------------------
     const FIREBASE_CONFIG = {
       apiKey: "",
       authDomain: "",
@@ -448,9 +488,6 @@
       return `${toAr(m)}:${toAr(s)}`;
     };
 
-    // ---------------------------------------------------------
-    // المؤثرات الصوتية + موسيقى الخلفية عبر Web Audio API
-    // ---------------------------------------------------------
     let soundEnabled = true;
     let audioCtx = null;
     let bgTimer = null;
@@ -466,7 +503,6 @@
       return audioCtx;
     }
 
-    // أصوات الإجابة الصحيحة (تتغير مع زيادة الستريك) والخطأ والنهاية
     function playTone(type, streak = 1) {
       if (!soundEnabled) return;
       try {
@@ -531,7 +567,6 @@
       } catch (_) {}
     }
 
-    // موسيقى خلفية هادئة وحماسية للتركيز (3 مسارات + إيقاف)
     const BG_TRACKS = {
       focus: { bpmMs: 420, notes: [261.63, 329.63, 392.0, 329.63, 293.66, 349.23, 440.0, 349.23], type: "sine", vol: 0.032 },
       energy: { bpmMs: 280, notes: [220.0, 261.63, 329.63, 392.0, 329.63, 261.63, 293.66, 349.23], type: "triangle", vol: 0.035 },
@@ -576,7 +611,6 @@
       bgTimer = setInterval(playStep, track.bpmMs);
     }
 
-    // حالة اللعبة
     const state = {
       playerName: localStorage.getItem("mult_player_name") || "",
       modeCount: 64,
@@ -601,6 +635,7 @@
     const showScreen = (key) => {
       Object.values(screens).forEach((s) => s.classList.remove("active"));
       screens[key].classList.add("active");
+      document.body.classList.toggle("in-game", key === "game");
     };
 
     const playerNameInput = document.getElementById("playerNameInput");
@@ -745,7 +780,6 @@
       }, 1000);
     }
 
-    // حفظ وعرض النتائج (حتى ٤٠ شخصاً)
     const LOCAL_KEY = "mult_shared_leaderboard_v2";
     const LB_LIMIT = 40;
 
@@ -872,7 +906,6 @@
       });
     }
 
-    // الأحداث
     document.querySelectorAll(".mode-card").forEach((card) => {
       card.addEventListener("click", () => {
         document.querySelectorAll(".mode-card").forEach((c) => c.classList.remove("active"));
